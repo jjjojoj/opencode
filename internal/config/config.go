@@ -285,6 +285,7 @@ func setProviderDefaults() {
 	}
 
 	// Use this order to set the default models
+	// 0. Local endpoint (takes priority when LOCAL_ENDPOINT is set)
 	// 1. Copilot
 	// 2. Anthropic
 	// 3. OpenAI
@@ -294,6 +295,13 @@ func setProviderDefaults() {
 	// 7. AWS Bedrock
 	// 8. Azure
 	// 9. Google Cloud VertexAI
+
+	// Local endpoint configuration — takes priority over all cloud providers
+	if os.Getenv("LOCAL_ENDPOINT") != "" {
+		// The local models and agent defaults are registered by the init() in models/local.go.
+		// We just need to ensure we return early so cloud provider defaults don't overwrite them.
+		return
+	}
 
 	// copilot configuration
 	if key := viper.GetString("providers.copilot.apiKey"); strings.TrimSpace(key) != "" {
